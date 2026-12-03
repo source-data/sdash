@@ -28,7 +28,7 @@ class Tag extends Model
         'updated_at'
     ];
 
-    public function panels(Type $var = null)
+    public function panels()
     {
         return $this->belongsToMany('App\Models\Panel')->withTimestamps();
     }

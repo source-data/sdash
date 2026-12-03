@@ -31,7 +31,7 @@ XML;
      *
      * @param String $title - the title of the panel or figure being exported
      */
-    public function __construct(String $title = null)
+    public function __construct(?String $title = null)
     {
         $this->smartFigure = new SimpleXMLElement($this->XmlRootText);
 
@@ -118,7 +118,7 @@ XML;
         //add legend
         $legend = $newPanel->addChild("legend");
 
-        $para = $legend->addChild("paragraph", htmlspecialchars($panel->caption));
+        $para = $legend->addChild("paragraph", htmlspecialchars($panel->caption ?? ''));
 
         $para["id"] = "panel-{$this->activePanelLetter}-p-1";
 
@@ -239,7 +239,7 @@ XML;
      * @param String $keywordGroupName
      * @return void
      */
-    public function appendKeyword($panelXmlElement, String $keyword, String $keywordGroupName = null)
+    public function appendKeyword($panelXmlElement, String $keyword, ?String $keywordGroupName = null)
     {
 
         // create keywords

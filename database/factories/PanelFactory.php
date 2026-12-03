@@ -1,19 +1,28 @@
 <?php
 
-/** @var \Illuminate\Database\Eloquent\Factory $factory */
+namespace Database\Factories;
 
 use App\Models\Panel;
-use Faker\Generator as Faker;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
-$factory->define(Panel::class, function (Faker $faker) {
-    return [
-        'title' => $faker->sentence,
-        'caption'   => $faker->paragraph(5),
-        'user_id'   => $faker->numberBetween(2, 3),
-        'version'   => 0,
-        'type'      => $faker->word,
-        'subtype'   => $faker->word,
-        'clicks'    => $faker->randomDigit,
-        'downloads' => $faker->randomDigit
-    ];
-});
+/**
+ * @extends Factory<Panel>
+ */
+class PanelFactory extends Factory
+{
+    protected $model = Panel::class;
+
+    public function definition(): array
+    {
+        return [
+            'title' => $this->faker->sentence(),
+            'caption' => $this->faker->paragraph(5),
+            'user_id' => $this->faker->numberBetween(2, 3),
+            'version' => 0,
+            'type' => $this->faker->word(),
+            'subtype' => $this->faker->word(),
+            'clicks' => $this->faker->randomDigit(),
+            'downloads' => $this->faker->randomDigit(),
+        ];
+    }
+}

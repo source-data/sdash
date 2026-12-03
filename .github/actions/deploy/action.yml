@@ -18,12 +18,12 @@ runs:
     - name: Setup PHP
       uses: shivammathur/setup-php@v2
       with:
-        php-version: 7.4
+        php-version: 8.3
     - name: Install Backend Dependencies
-      uses: ramsey/composer-install@v1
+      uses: ramsey/composer-install@v3
     - name: Deploy
-      uses: deployphp/action@master
+      uses: deployphp/action@v1
       with:
-        dep: deploy ${{ inputs.stage }} -vvv
+        dep: deploy stage=${{ inputs.stage }} -vvv
         known-hosts: ${{ inputs.known-hosts }}
         private-key: ${{ inputs.private-key }}

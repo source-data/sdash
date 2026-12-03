@@ -90,10 +90,10 @@ class TagController extends Controller
             ]);
 
             $panel->tags()->attach($newTag, [
-                'origin' => strip_tags($request->input('origin')),
-                'type' => strip_tags($request->input('type')),
-                'role' => strip_tags($request->input('role')),
-                'category' => strip_tags($request->input('category'))
+                'origin' => strip_tags($request->input('origin') ?? ''),
+                'type' => strip_tags($request->input('type') ?? ''),
+                'role' => strip_tags($request->input('role') ?? ''),
+                'category' => strip_tags($request->input('category') ?? '')
             ]);
 
             return API::response(200, "Tag added to panel", $panel->tags()->withPivot(['id', 'origin', 'role', 'type', 'category'])->get());
@@ -158,10 +158,10 @@ class TagController extends Controller
                     $existingTag['meta']['type'] == $newTag['meta']['type']);
             })) {
                 $panel->tags()->attach($newTag['id'], [
-                    'origin' => strip_tags($newTag['meta']['origin']),
-                    'type' => strip_tags($newTag['meta']['type']),
-                    'role' => strip_tags($newTag['meta']['role']),
-                    'category' => strip_tags($newTag['meta']['category'])
+                    'origin' => strip_tags($newTag['meta']['origin'] ?? ''),
+                    'type' => strip_tags($newTag['meta']['type'] ?? ''),
+                    'role' => strip_tags($newTag['meta']['role'] ?? ''),
+                    'category' => strip_tags($newTag['meta']['category'] ?? '')
                 ]);
             }
         }

@@ -9,8 +9,9 @@ use \Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Spatie\PdfToImage\Pdf as PdfConverter;
+use Spatie\PdfToImage\Enums\OutputFormat;
 use App\Repositories\PanelRepository as PanelQuery;
-use Intervention\Image\Facades\Image as ImageService;
+use Intervention\Image\ImageManager;
 use App\Repositories\Interfaces\ImageRepositoryInterface;
 
 class ImageRepository implements ImageRepositoryInterface
@@ -37,17 +38,16 @@ class ImageRepository implements ImageRepositoryInterface
 
         if ($mimeType === "application/pdf") {
             $convertedImage = new PdfConverter(config("filesystems.disks.panels.root") . DIRECTORY_SEPARATOR . $imagePath);
-            $convertedImage->saveImage($savePath . $convertedFilename . '.jpeg');
+            // the format decides the file extension, so it has to match the name stored below
+            $convertedImage->format(OutputFormat::Jpeg)->save($savePath . $convertedFilename . '.jpeg');
             $previewFilename = $convertedFilename . '.jpeg';
             $imagePath = $panel->id . "/" . $previewFilename;
         }
 
-        // see http://image.intervention.io/api/heighten
-        $thumbnail = ImageService::make(config("filesystems.disks.panels.root") . DIRECTORY_SEPARATOR . $imagePath)->heighten(300, function ($constraint) {
-            $constraint->upsize();
-        });
+        // scale to a height of 300px, but never enlarge smaller images
+        $thumbnail = ImageManager::gd()->read(config("filesystems.disks.panels.root") . DIRECTORY_SEPARATOR . $imagePath)->scaleDown(height: 300);
 
-        $thumbnail->save($savePath . 'thumbnails' . DIRECTORY_SEPARATOR . $previewFilename, $this->thumbnailCompressionFactor);
+        $thumbnail->save($savePath . 'thumbnails' . DIRECTORY_SEPARATOR . $previewFilename, quality: $this->thumbnailCompressionFactor);
 
         $image = Image::create([
             'panel_id'              => $panel->id,

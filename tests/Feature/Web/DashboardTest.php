@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Web;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use App\User;
 use App\Models\Panel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,20 +26,20 @@ class DashboardTest extends TestCase
          * setUp(), thus the data providers cannot access any variables here. Instead, they return indexes for the user
          * and panel arrays.
          */
-        $user1 = factory(User::class)->create();
-        $user2 = factory(User::class)->create();
+        $user1 = User::factory()->create();
+        $user2 = User::factory()->create();
         $this->users = [$user1, $user2];
 
         $this->panels = array_merge(
             /* These panels with the IDs 1-30 are only visible to user 1. 1-20 reside on page 1, 21-30 on page 2 of the
              * dashboard for that user.
              */
-            factory(Panel::class, 30)->create(['user_id' => $user1->id])->toArray(),
+            Panel::factory()->count(30)->create(['user_id' => $user1->id])->toArray(),
             /* These panels with the IDs  are visible to both users & publicly.
              * For user 1, 61-70 are on page 2 and 71-90 on page 3. For user 3 & anonymous visitors, 61-80 are on
              * page 1 and 81-90 on page 2.
              */
-            factory(Panel::class, 30)->create(['user_id' => $user2->id, 'is_public' => true])->toArray(),
+            Panel::factory()->count(30)->create(['user_id' => $user2->id, 'is_public' => true])->toArray(),
         );
 
         /* Ensure that the panels fetched from the database during tests are in the same order as we expect them here.
@@ -69,7 +70,7 @@ class DashboardTest extends TestCase
      * 
      * Passing `null` as user indicates an anonymous user.
      */
-    public function onWhichPageDoesTheUserSeeThePanel()
+    public static function onWhichPageDoesTheUserSeeThePanel()
     {
         return [
             // 'dataset description' => [idxUser || null, idxPanel, pageNumber]
@@ -87,13 +88,13 @@ class DashboardTest extends TestCase
      *
      * @return void
      *
-     * @dataProvider invalidPanelIds
      */
+    #[DataProvider('invalidPanelIds')]
     public function testInvalidPanelIdsAreIgnored($idPanel)
     {
         $this->assertDashboardRedirects($this->users[1], "/?panel=$idPanel", '/');
     }
-    public function invalidPanelIds()
+    public static function invalidPanelIds()
     {
         return [
             'Nonsense string that doesn\'t parse into a number' => ['asdf'],
@@ -114,8 +115,8 @@ class DashboardTest extends TestCase
      *
      * @return void
      *
-     * @dataProvider onWhichPageDoesTheUserSeeThePanel
      */
+    #[DataProvider('onWhichPageDoesTheUserSeeThePanel')]
     public function testRequestsWithValidPanelIdAreRedirectedToRightPage($idxUser, $panelIdx, $expectedPage)
     {
         $user = is_null($idxUser) ? null : $this->users[$idxUser];
@@ -130,8 +131,8 @@ class DashboardTest extends TestCase
       *
       * @return void
       *
-      * @dataProvider onWhichPageDoesTheUserSeeThePanel
       */
+    #[DataProvider('onWhichPageDoesTheUserSeeThePanel')]
     public function testRequestsWithValidPanelIdAndWrongPageAreRedirectedToRightPage($idxUser, $panelIdx, $expectedPage)
     {
         $user = is_null($idxUser) ? null : $this->users[$idxUser];

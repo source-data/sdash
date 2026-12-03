@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\API\Group;
 
+use PHPUnit\Framework\Attributes\Test;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use App\Models\Panel;
@@ -22,13 +23,13 @@ class PublicGroupTest extends TestCase
   public function setUp(): void
   {
     parent::setUp();
-    $this->user = factory(User::class)->create(); //randomly generated user will have id = 0
-    $this->privatePanel = factory(Panel::class)->create(['user_id' => $this->user->id, 'is_public' => false]);
-    $this->publicPanel = factory(Panel::class)->create(['user_id' => $this->user->id, 'is_public' => true]);
-    $this->privateGroup = factory(Group::class)->create([
+    $this->user = User::factory()->create(); //randomly generated user will have id = 0
+    $this->privatePanel = Panel::factory()->create(['user_id' => $this->user->id, 'is_public' => false]);
+    $this->publicPanel = Panel::factory()->create(['user_id' => $this->user->id, 'is_public' => true]);
+    $this->privateGroup = Group::factory()->create([
       'is_public' => false
     ]);
-    $this->publicGroup = factory(Group::class)->create([
+    $this->publicGroup = Group::factory()->create([
       'is_public' => true
     ]);
     $this->publicGroup->users()->attach($this->user->id, ['role' => 'admin', 'status' => 'confirmed']);
@@ -36,11 +37,7 @@ class PublicGroupTest extends TestCase
     $this->publicGroup->panels()->attach([$this->privatePanel->id, $this->publicPanel->id]);
   }
 
-  /**
-   * @test
-   *
-   * @return void
-   */
+  #[Test]
   public function an_unauthenticated_user_can_only_view_public_groups()
   {
     $response = $this->getJson('/api/public/groups');
@@ -55,11 +52,7 @@ class PublicGroupTest extends TestCase
     $response->assertJsonPath('DATA.0.id', $this->publicGroup->id);
   }
 
-  /**
-   * @test
-   *
-   * @return void
-   */
+  #[Test]
   public function an_unauthenticated_user_can_only_see_public_panels_in_public_groups()
   {
     $response = $this->getJson('/api/public/groups');
@@ -81,11 +74,7 @@ class PublicGroupTest extends TestCase
     $response->assertJsonCount(0, 'DATA.0.public_panels');
   }
 
-  /**
-   * @test
-   *
-   * @return void
-   */
+  #[Test]
   public function an_unauthenticated_user_can_request_the_details_of_public_groups_using_the_group_id()
   {
     $response = $this->getJson("/api/public/groups/{$this->publicGroup->id}/panels");

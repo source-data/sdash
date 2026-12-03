@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\API\Panel;
 
+use PHPUnit\Framework\Attributes\Test;
 use App\Models\ExternalAuthor;
 use App\User;
 use Tests\TestCase;
@@ -39,11 +40,11 @@ class PanelDuplicationTest extends TestCase
     $this->mock(FileRepository::class, function (MockInterface $mock) {
       $mock->allows('duplicatePanelFiles');
     });
-    $this->panelCreator = factory(User::class)->create(['role' => User::USER_ROLE_USER]); //randomly generated user will have id = 0
-    $this->panelAuthor = factory(User::class)->create(['role' => User::USER_ROLE_USER]);
-    $this->panelExternalAuthor = factory(ExternalAuthor::class)->create();
-    $this->panel = factory(Panel::class)->create(['user_id' => $this->panelCreator->id]);
-    $this->panelImage = factory(Image::class)->create(['panel_id' => $this->panel->id]);
+    $this->panelCreator = User::factory()->create(['role' => User::USER_ROLE_USER]); //randomly generated user will have id = 0
+    $this->panelAuthor = User::factory()->create(['role' => User::USER_ROLE_USER]);
+    $this->panelExternalAuthor = ExternalAuthor::factory()->create();
+    $this->panel = Panel::factory()->create(['user_id' => $this->panelCreator->id]);
+    $this->panelImage = Image::factory()->create(['panel_id' => $this->panel->id]);
     $this->panel->authors()->attach($this->panelAuthor, ['role' => User::PANEL_ROLE_CORRESPONDING_AUTHOR, 'order' => 0]);
     $this->panel->externalAuthors()->attach($this->panelExternalAuthor, ['order' => 1]);
 
@@ -58,9 +59,7 @@ class PanelDuplicationTest extends TestCase
     $this->tags = Tag::all();
   }
 
-  /**
-   * @test
-   */
+  #[Test]
   public function a_panel_and_its_metadata_can_be_duplicated_to_a_panel_with_a_new_id()
   {
 
@@ -78,9 +77,7 @@ class PanelDuplicationTest extends TestCase
     $this->assertNotEquals($this->panel->id, $response['DATA']['id'], 'The new panel ID should not be the same as the source panel ID.');
   }
 
-  /**
-   * @test
-   */
+  #[Test]
   public function a_duplicated_panel_also_duplicates_the_tags()
   {
     $response = $this->actingAs($this->panelCreator, 'sanctum')->post('/api/panels/' . $this->panel->id . '/duplicate');
@@ -91,9 +88,7 @@ class PanelDuplicationTest extends TestCase
     $response->assertJsonPath('DATA.tags', $this->panel->tags()->get()->toArray());
   }
 
-  /**
-   * @test
-   */
+  #[Test]
   public function a_duplicated_panel_also_duplicates_the_authors()
   {
     $originalPanelAuthors = $this->panel->authors()->get()->toArray();
@@ -113,9 +108,7 @@ class PanelDuplicationTest extends TestCase
     }
   }
 
-  /**
-   * @test
-   */
+  #[Test]
   public function a_duplicated_panel_also_duplicates_the_external_authors()
   {
     $originalExternalAuthors = $this->panel->externalAuthors()->get()->toArray();
@@ -134,14 +127,12 @@ class PanelDuplicationTest extends TestCase
     }
   }
 
-  /**
-   * @test
-   */
+  #[Test]
   public function a_duplicated_panel_also_duplicates_the_panel_groups()
   {
     $originalGroups = [
-      factory(Group::class)->create()->id,
-      factory(Group::class)->create()->id
+      Group::factory()->create()->id,
+      Group::factory()->create()->id
     ];
 
     $this->panel->groups()->attach($originalGroups);
@@ -155,24 +146,18 @@ class PanelDuplicationTest extends TestCase
     }
   }
 
-  /**
-   * @test
-   */
+  #[Test]
   public function a_user_with_no_modify_privileges_cannot_duplicate_a_panel()
   {
-    $unprivilegedUser = factory(User::class)->create(['role' => User::USER_ROLE_USER]);
+    $unprivilegedUser = User::factory()->create(['role' => User::USER_ROLE_USER]);
     $response = $this->actingAs($unprivilegedUser, 'sanctum')->post('/api/panels/' . $this->panel->id . '/duplicate');
     $response->assertUnauthorized();
   }
 
-  /**
-   *  @test
-   *
-   *  @return void
-   */
+  #[Test]
   public function a_user_who_is_a_regular_author_cannot_duplicate_a_panel()
   {
-    $regularAuthor = factory(User::class)->create(['role' => User::USER_ROLE_USER]);
+    $regularAuthor = User::factory()->create(['role' => User::USER_ROLE_USER]);
     $this->panel->authors()->attach($regularAuthor, ['role' => User::PANEL_ROLE_AUTHOR, 'order' => 2]);
     $response = $this->actingAs($regularAuthor, 'sanctum')->post('/api/panels/' . $this->panel->id . '/duplicate');
     $response->assertUnauthorized();

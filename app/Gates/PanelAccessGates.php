@@ -17,17 +17,19 @@ class PanelAccessGates
         // is the logged-in user the panel owner?
         if ($userId === $panel->user_id) return true;
 
-        // is the user part of a group that can access the panel?
-        return Panel::where('id', $panel->id)->whereHas('groups', function ($query) use ($userId) {
-            $query->whereHas('confirmedUsers', function ($query) use ($userId) {
+        // is the user part of a group that can access the panel, or one of its authors?
+        return Panel::where('id', $panel->id)->where(function ($query) use ($userId) {
+            $query->whereHas('groups', function ($query) use ($userId) {
+                $query->whereHas('confirmedUsers', function ($query) use ($userId) {
+                    $query->where('users.id', $userId);
+                });
+            })->orWhereHas('authors', function ($query) use ($userId) {
                 $query->where('users.id', $userId);
             });
-        })->orWhereHas('authors', function ($query) use ($user) {
-            $query->where('users.id', $user->id);
         })->exists();
     }
 
-    public function canViewPanel(User $user = null, Panel $panel)
+    public function canViewPanel(?User $user, Panel $panel)
     {
         if ($panel->is_public) return true;
         if (!$user) return false;

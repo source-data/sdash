@@ -133,7 +133,8 @@ class PanelAuthorController extends Controller
             if (count(array_filter($externalAuthors, function ($submittedAuthor) use ($author) {
                 return (isset($submittedAuthor["id"]) && $submittedAuthor["id"] === $author->id);
             })) === 0) {
-                $panel->externalAuthors()->where('external_authors.id', $author->id)->delete();
+                // the relation's ORDER BY is not allowed in MySQL's multi-table DELETE
+                $panel->externalAuthors()->reorder()->where('external_authors.id', $author->id)->delete();
             }
         }
 

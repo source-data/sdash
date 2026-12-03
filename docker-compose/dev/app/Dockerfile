@@ -1,4 +1,4 @@
-FROM php:7.4-fpm
+FROM php:8.3-fpm
 # based on https://www.digitalocean.com/community/tutorials/how-to-set-up-laravel-nginx-and-mysql-with-docker-compose
 # Copy composer.lock and composer.json
 COPY composer.lock composer.json /var/www/
@@ -21,6 +21,8 @@ RUN apt-get update && apt-get install -y \
     curl \
     libzip-dev \
     libmagickwand-dev \
+    libonig-dev \
+    ghostscript \
     npm \
     mariadb-client
 
@@ -28,12 +30,8 @@ RUN apt-get update && apt-get install -y \
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Install extensions
-# removed mbstring to avoid "No package 'oniguruma' found"
-RUN docker-php-ext-install pdo_mysql zip exif pcntl
-# PHP 7.4 issue:
-# updated options --with-<blahblah> to remove the '-dir' https://github.com/docker-library/php/issues/931
-# removed --with-gd  and --with-png=/usr/include/
-RUN docker-php-ext-configure gd --with-freetype=/usr/include/ --with-jpeg=/usr/include/ 
+RUN docker-php-ext-install pdo_mysql zip exif pcntl mbstring
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg
 RUN docker-php-ext-install gd
 # https://webapplicationconsultant.com/docker/how-to-install-imagick-in-php-docker/
 RUN printf "\n" | pecl install imagick

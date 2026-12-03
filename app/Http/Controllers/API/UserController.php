@@ -211,14 +211,14 @@ class UserController extends Controller
     public function changePassword(User $user, Request $request)
     {
         $request->validate([
-            'existingPassword'  => ['required', 'password'],
+            'existingPassword'  => ['required', 'current_password'],
             'newPassword1'      => ['required', 'same:newPassword2', 'min:8'],
             'newPassword2'      => ['required', 'same:newPassword1', 'min:8']
         ]);
 
         $loggedInUser = auth()->user();
 
-        if (!$loggedInUser->id === $user->id) return API::response(403, "You cannot change another user's password.", ["success" => false]);
+        if ($loggedInUser->id !== $user->id) return API::response(403, "You cannot change another user's password.", ["success" => false]);
 
         $user->password = Hash::make($request->input('newPassword1'));
         $user->save();

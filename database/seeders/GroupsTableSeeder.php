@@ -17,7 +17,7 @@ class GroupsTableSeeder extends Seeder
     public function run()
     {
         //create user panels
-        $newGroups = factory(Group::class, 4)->create();
+        $newGroups = Group::factory()->count(4)->create();
 
         //get panels and users
         $users = User::all();

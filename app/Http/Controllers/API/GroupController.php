@@ -67,25 +67,6 @@ class GroupController extends Controller
     }
 
     /**
-     * List only the public panels
-     *
-     * @param Request $request
-     * @return void
-     */
-    public function listPublicGroups(Request $request)
-    {
-        $groups = Group::where('is_public', true)
-            ->with([
-                'publicPanels' => function ($query) {
-                    $query->select(['panels.id', 'title', 'version']);
-                },
-            ])
-            ->withCount(['publicPanels'])
-            ->get();
-        return API::response(200, "A list of public groups", $groups);
-    }
-
-    /**
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -162,6 +143,27 @@ class GroupController extends Controller
         return API::response(200, "Group loaded", $group);
     }
 
+    /**
+     * List only the public panels
+     *
+     * @param Request $request
+     * @return void
+     */
+    public function listPublicGroups(Request $request)
+    {
+        $groups = Group::where('is_public', true)
+            ->with([
+                'administrators' => function ($query) {
+                    $query->select('users.id', 'firstname', 'surname', 'department_name', 'institution_name', 'orcid', 'email');
+                },
+                'publicPanels' => function ($query) {
+                    $query->select(['panels.id', 'title', 'version']);
+                },
+            ])
+            ->withCount(['confirmedUsers', 'publicPanels', 'requestedUsers'])
+            ->get();
+        return API::response(200, "A list of public groups", $groups);
+    }
 
     /**
      * Show the form for editing the specified resource.
@@ -420,8 +422,6 @@ class GroupController extends Controller
             return API::response(403, "You cannot decline this group invitation.", []);
         }
     }
-
-
 
     /**
      * Allows an authenticated user to apply to join a panel group

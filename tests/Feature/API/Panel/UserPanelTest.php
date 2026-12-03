@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\API\Panel;
 
+use PHPUnit\Framework\Attributes\Test;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
@@ -20,16 +21,12 @@ class UserPanelTest extends TestCase
     public function setUp(): void
     {
         parent::setUp();
-        $this->user = factory(User::class)->create(['role' => 'user', 'id' => 2]);
-        $this->author = factory(User::class)->create(['role' => 'user']);
-        $this->panel = factory(Panel::class)->create(['user_id' => 2]);
+        $this->user = User::factory()->create(['role' => 'user', 'id' => 2]);
+        $this->author = User::factory()->create(['role' => 'user']);
+        $this->panel = Panel::factory()->create(['user_id' => 2]);
     }
 
-    /**
-     * @test
-     *
-     * @return void
-     */
+    #[Test]
     public function a_user_can_be_set_as_a_panel_corresponding_author()
     {
         $this->panel->authors()->attach($this->author->id, ['role' => User::PANEL_ROLE_CORRESPONDING_AUTHOR, 'order' => 0]);
@@ -41,11 +38,7 @@ class UserPanelTest extends TestCase
         $this->assertEquals($authoredPanel->role->role, User::PANEL_ROLE_CORRESPONDING_AUTHOR);
     }
 
-    /**
-     * @test
-     *
-     * @return void
-     */
+    #[Test]
     public function a_user_who_is_a_corresponding_author_can_view_the_panel_details()
     {
         $this->panel->authors()->attach($this->author->id, ['role' => User::PANEL_ROLE_CORRESPONDING_AUTHOR, 'order' => 0]);
@@ -57,11 +50,7 @@ class UserPanelTest extends TestCase
         $response->assertJson(["DATA" => [0 => ["id" => $this->panel->id]]]);
     }
 
-    /**
-     * @test
-     *
-     * @return void
-     */
+    #[Test]
     public function a_user_cannot_view_the_details_of_a_panel_where_they_are_not_an_author()
     {
         $response = $this->actingAs($this->author, 'sanctum')->getJson('api/panels/' . $this->panel->id);

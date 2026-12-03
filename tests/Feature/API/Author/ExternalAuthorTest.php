@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\API\Author;
 
+use PHPUnit\Framework\Attributes\Test;
 use App\User;
 use Tests\TestCase;
 use App\Models\Panel;
@@ -22,7 +23,7 @@ class ExternalAuthorTest extends TestCase
     public function setUp(): void
     {
         parent::setUp();
-        $this->user = factory(User::class)->create();
+        $this->user = User::factory()->create();
         $this->externalAuthorData = [
             'firstname'         => 'Pasta',
             'surname'           => 'Sauce',
@@ -33,16 +34,12 @@ class ExternalAuthorTest extends TestCase
         ];
         $this->externalAuthor = ExternalAuthor::create($this->externalAuthorData);
 
-        $this->panel = factory(Panel::class)->create(['user_id' => $this->user->id]);
+        $this->panel = Panel::factory()->create(['user_id' => $this->user->id]);
         $this->panel->authors()->attach($this->user, ['order' => 0, 'role' => User::PANEL_ROLE_CORRESPONDING_AUTHOR]);
         $this->panel->externalAuthors()->attach($this->externalAuthor, ['order' => 1, 'role' => User::PANEL_ROLE_AUTHOR]);
     }
 
-    /**
-     * @test
-     *
-     * @return void
-     */
+    #[Test]
     public function panel_data_contains_external_author_details()
     {
         $response = $this->actingAs($this->user, 'sanctum')->getJson('api/panels/' . $this->panel->id);
@@ -53,11 +50,7 @@ class ExternalAuthorTest extends TestCase
         $response->assertJson(["DATA" => [0 => ["external_authors" => [0 => ["orcid" => $this->externalAuthor->orcid]]]]]);
     }
 
-    /**
-     * @test
-     *
-     * @return void
-     */
+    #[Test]
     public function panel_owner_can_modify_external_author_details()
     {
         $currentUser = [

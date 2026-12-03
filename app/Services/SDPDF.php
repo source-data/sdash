@@ -13,7 +13,7 @@ class SDPDF extends TCPDF {
     protected $imagePath = '';
     protected $imageFormat = '';
 
-    public function __construct(string $title, string $caption, string $imagePath, string $imageFormat = null)
+    public function __construct(string $title, string $caption, string $imagePath, ?string $imageFormat = null)
     {
         Parent::__construct(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
 
@@ -29,7 +29,7 @@ class SDPDF extends TCPDF {
     {
         $this->setTextColor(27, 97, 209);
         $this->SetFont('helvetica', 'B', '11');
-        $this->writeHTML('<div bgcolor="#0e0e53" color="#FFFFFF" font-size="10" style="padding:10px;"><br/>&nbsp; Downloaded from SmartFigures Gallery</div>');
+        $this->writeHTML('<div bgcolor="#0e0e53" color="#FFFFFF" font-size="10">&nbsp; Downloaded from SmartFigures Gallery</div>');
         $this->setTextColor(33, 33, 33);
     }
 
@@ -78,7 +78,7 @@ class SDPDF extends TCPDF {
             // $this->Image($this->imagePath, null, null, null, null, null, null, 'C', null, null, null, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE, null, null );
             $this->Image($this->imagePath, $x='', $y='', $w=160, $h=240, $type='', $link='', $align='',
             $resize=false, $dpi=300, $palign='', $ismask=false, $imgmask=false, $border=0,
-            $fitbox='C M', $hidden=false);
+            $fitbox='LT', $hidden=false);
 
         }
         // get the image bottom

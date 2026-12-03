@@ -8,7 +8,6 @@ use App\Models\Panel;
 use App\Models\PanelLog;
 use App\Models\License;
 use App\Models\Group;
-use Obiefy\API\APIResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use App\Http\Controllers\Controller;
@@ -51,7 +50,7 @@ class PanelController extends Controller
      * they're shared via a group
      *
      * @param Request $request
-     * @return APIResponse
+     * @return \Illuminate\Http\JsonResponse
      */
     public function listUserPanels(Request $request)
     {
@@ -74,7 +73,7 @@ class PanelController extends Controller
      * they're shared via a group
      *
      * @param Request $request
-     * @return APIResponse
+     * @return \Illuminate\Http\JsonResponse
      */
     public function listGroupPanels(Request $request, Group $group)
     {
@@ -84,7 +83,7 @@ class PanelController extends Controller
         $authors    = $request->input("authors");
         $sortOrder  = $request->input("sortOrder");
         $private    = $request->has("private");
-        $paginate   = $request->has("paginate") ? strtoupper($request->get("paginate")) === 'TRUE' : true;
+        $paginate   = $request->has("paginate") ? strtoupper($request->get("paginate") ?? '') === 'TRUE' : true;
 
         if (!$group->is_public && !Gate::allows('view-group', $group)) {
             return API::response(401, "Access denied", []);
@@ -327,8 +326,8 @@ class PanelController extends Controller
 
             $toUpdate = [];
 
-            if ($request->has("title")) $toUpdate["title"] = strip_tags($request->input("title"));
-            if ($request->has("caption")) $toUpdate["caption"] = strip_tags($request->input("caption"));
+            if ($request->has("title")) $toUpdate["title"] = strip_tags($request->input("title") ?? '');
+            if ($request->has("caption")) $toUpdate["caption"] = strip_tags($request->input("caption") ?? '');
 
             $panel->update($toUpdate);
 
@@ -463,7 +462,7 @@ class PanelController extends Controller
      * making the request - but only if they have permission to edit the panel.
      *
      * @param Panel $panel
-     * @return APIResponse
+     * @return \Illuminate\Http\JsonResponse
      */
     public function duplicate(Panel $panel)
     {

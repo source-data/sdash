@@ -1,13 +1,22 @@
 <?php
 
-/** @var \Illuminate\Database\Eloquent\Factory $factory */
+namespace Database\Factories;
 
 use App\Models\Comment;
-use Faker\Generator as Faker;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
-$factory->define(Comment::class, function (Faker $faker) {
-    return [
-        'user_id'   => $faker->numberBetween(1, 3),
-        'comment'   => $faker->paragraph(3),
-    ];
-});
+/**
+ * @extends Factory<Comment>
+ */
+class CommentFactory extends Factory
+{
+    protected $model = Comment::class;
+
+    public function definition(): array
+    {
+        return [
+            'user_id' => $this->faker->numberBetween(1, 3),
+            'comment' => $this->faker->paragraph(3),
+        ];
+    }
+}

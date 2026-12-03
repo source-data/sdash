@@ -1,14 +1,23 @@
 <?php
 
-/** @var \Illuminate\Database\Eloquent\Factory $factory */
+namespace Database\Factories;
 
 use App\Models\Group;
-use Faker\Generator as Faker;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
-$factory->define(Group::class, function (Faker $faker) {
-    return [
-        'name'          => $faker->sentence(3),
-        'description'   => $faker->sentence(10),
-        'url'           => $faker->url()
-    ];
-});
+/**
+ * @extends Factory<Group>
+ */
+class GroupFactory extends Factory
+{
+    protected $model = Group::class;
+
+    public function definition(): array
+    {
+        return [
+            'name' => $this->faker->sentence(3),
+            'description' => $this->faker->sentence(10),
+            'url' => $this->faker->url(),
+        ];
+    }
+}
