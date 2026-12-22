@@ -18,6 +18,11 @@ class AppServiceProvider extends ServiceProvider
         if (!defined('K_PATH_FONTS')) {
             define('K_PATH_FONTS', resource_path('fonts/tcpdf') . DIRECTORY_SEPARATOR);
         }
+        // TCPDF 7 reads local files only from allowed paths; add the panel images, which are
+        // outside them on a deployed server (storage is a symlink to Deployer's shared/ directory)
+        if (!defined('K_ALLOWED_PATHS')) {
+            define('K_ALLOWED_PATHS', [storage_path('app/panels')]);
+        }
     }
 
     /**
