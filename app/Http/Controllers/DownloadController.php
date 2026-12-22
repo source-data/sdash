@@ -96,7 +96,7 @@ class DownloadController extends Controller
         try {
             $directoryPath = Storage::disk()->path($panel->save_path);
 
-            $zipFileName = preg_replace('~[\\\\/:*?"<>|\s]~', '_', $panel->title) . '.zip';
+            $zipFileName = preg_replace('~[\\\\/:*?"<>|\s]~', '_', $panel->title ?? '') . '.zip';
 
             $zipContainer = $directoryPath . $zipFileName;
 
@@ -156,7 +156,7 @@ class DownloadController extends Controller
 
             $directoryPath = Storage::disk()->path($panel->save_path);
 
-            $zipFileName = preg_replace('~[\\\\/:*?"<>|\s]~', '_', $panel->title) . '.smartfigure';
+            $zipFileName = preg_replace('~[\\\\/:*?"<>|\s]~', '_', $panel->title ?? '') . '.smartfigure';
 
             $zipContainer = $directoryPath . $zipFileName;
 

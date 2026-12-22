@@ -3,46 +3,35 @@
 namespace Deployer;
 
 require 'recipe/laravel.php';
+require 'contrib/php-fpm.php';
 
 
 // Project name
 set('application', 'SDash');
 
-// Project repository and branch
+// Project repository
 set('repository', 'git@github.com:source-data/sdash.git');
-set('branch', 'master');
-
-// [Optional] Allocate tty for git clone. Default value is false.
-set('git_tty', true);
-
-// No shared files/dirs between deploys
-add('shared_files', []);
-add('shared_dirs', []);
-
-// No writable dirs by web server
-add('writable_dirs', []);
 
 // Deployment path
 set('deploy_path', '/var/www/html/sdash.sourcedata.io');
 
-// Hosts
+set('php_fpm_version', '8.3');
+
+// Hosts, selected with e.g. `dep deploy stage=prod`
 host('dev')
-    ->hostname('sdash-dev.sourcedata.io')
-    ->stage('dev')
-    ->user('deployer')
+    ->setHostname('sdash-dev.sourcedata.io')
+    ->setRemoteUser('deployer')
+    ->setLabels(['stage' => 'dev'])
+    ->set('branch', 'master')
     ->set('frontend-release-tag', 'dev');
-// host('staging')
-//     ->hostname('sdash-staging')
-//     ->stage('staging')
-//     ->user('deployer');
 host('prod')
-    ->hostname('sdash.sourcedata.io')
-    ->stage('production')
-    ->user('deployer')
+    ->setHostname('sdash.sourcedata.io')
+    ->setRemoteUser('deployer')
+    ->setLabels(['stage' => 'prod'])
     ->set('branch', 'prod_server')
     ->set('frontend-release-tag', 'prod');
 
-set('default_stage', 'dev');
+set('default_selector', 'stage=dev');
 
 // Tasks
 
@@ -53,23 +42,10 @@ task('frontend:fetch', function () {
     run("cd {{release_path}} && .github/scripts/gh-dl-release.sh source-data/sdash $frontendReleaseTag $frontendReleaseAssetName && rm -rf public/ && tar -xvf public.tgz && rm public.tgz");
 });
 
-// stack together preparatory tasks
-task('sdash:installations', [
-    'frontend:fetch',
-    'artisan:migrate',
-    'artisan:storage:link',
-]);
+// frontend:fetch replaces public/, so it has to run before artisan:storage:link creates public/storage.
+// The recipe's deploy task already runs artisan:storage:link and artisan:migrate.
+before('artisan:storage:link', 'frontend:fetch');
 
-// [Optional] if deploy fails automatically unlock.
-after('deploy:failed', 'deploy:unlock');
-
-// Migrate database before symlink new release.
-before('deploy:symlink', 'sdash:installations');
-
-desc('Restart PHP-FPM service');
-task('php-fpm:restart', function () {
-    // The user must have rights for restart service
-    // /etc/sudoers: username ALL=NOPASSWD:/bin/systemctl restart php-fpm.service
-    run('sudo systemctl restart php7.4-fpm.service');
-});
-after('deploy:symlink', 'php-fpm:restart');
+// The deploy user needs to be allowed to reload php-fpm, e.g. in /etc/sudoers.d/deployer:
+// deployer ALL=NOPASSWD:/usr/bin/systemctl reload php8.3-fpm
+after('deploy', 'php-fpm:reload');

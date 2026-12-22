@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\API\User;
 
+use PHPUnit\Framework\Attributes\Test;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Carbon\Carbon;
@@ -37,15 +38,12 @@ class UserEmailVerificationTest extends TestCase
     public function setUp(): void
     {
         parent::setUp();
-        $this->verifiedUser = factory(User::class)->create(['role' => 'user']);
-        $this->unverifiedUser = factory(User::class)->create(['role' => 'user', 'email_verified_at' => null]);
+        $this->verifiedUser = User::factory()->create(['role' => 'user']);
+        $this->unverifiedUser = User::factory()->create(['role' => 'user', 'email_verified_at' => null]);
     }
 
 
-    /**
-     * @test
-     * @return void
-     */
+    #[Test]
     public function fetching_a_verified_user_tells_us_they_have_a_verified_email_address()
     {
         $response = $this->actingAs($this->verifiedUser, 'sanctum')->getJson('/api/users/me');
@@ -54,10 +52,7 @@ class UserEmailVerificationTest extends TestCase
         $this->assertEquals(Carbon::parse($response['DATA']['email_verified_at']), $this->verifiedUser->email_verified_at);
     }
 
-    /**
-     * @test
-     * @return void
-     */
+    #[Test]
     public function a_user_with_an_unverified_email_address_cannot_fetch_their_profile_data()
     {
         $response = $this->actingAs($this->unverifiedUser, 'sanctum')->getJson('/api/users/me');
@@ -65,10 +60,7 @@ class UserEmailVerificationTest extends TestCase
         $response->assertStatus(403);
     }
 
-    /**
-     * @test
-     * @return void
-     */
+    #[Test]
     public function registering_a_user_puts_them_in_the_unverified_state()
     {
         $response = $this->postJson('/api/users', $this->tempUserData);

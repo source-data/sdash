@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\API\Group;
 
+use PHPUnit\Framework\Attributes\Test;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use App\Models\Panel;
@@ -17,10 +18,12 @@ class GroupUserTest extends TestCase
   protected $groupMember;
   protected $privateGroup1;
   protected $privateGroup2Details;
+  protected $groupWithCoverPhotoCreator;
+  protected $groupWithCoverPhoto;
 
   private function createGroup(Array $groupDetails, User $admin, User $member): Group
   {
-    $group = factory(Group::class)->create($groupDetails);
+    $group = Group::factory()->create($groupDetails);
     $group->users()->attach($admin->id, ['role' => 'admin', 'status' => 'confirmed']);
     $group->users()->attach($member->id, ['role' => 'user', 'status' => 'confirmed']);
 
@@ -30,8 +33,8 @@ class GroupUserTest extends TestCase
   public function setUp(): void
   {
     parent::setUp();
-    $this->groupCreator = factory(User::class)->create(); //randomly generated user will have id = 0
-    $this->groupMember = factory(User::class)->create(); //randomly generated user will have id = 1
+    $this->groupCreator = User::factory()->create(); //randomly generated user will have id = 0
+    $this->groupMember = User::factory()->create(); //randomly generated user will have id = 1
     $this->privateGroup1 = $this->createGroup(['is_public' => false], $this->groupCreator, $this->groupMember);
 
     $this->privateGroup2Details = [
@@ -48,15 +51,11 @@ class GroupUserTest extends TestCase
       ]
     ];
 
-    $this->groupWithCoverPhotoCreator = factory(User::class)->create();
+    $this->groupWithCoverPhotoCreator = User::factory()->create();
     $this->groupWithCoverPhoto = $this->createGroup(['cover_photo' => 'cover_photo.jpg'], $this->groupWithCoverPhotoCreator, $this->groupMember);
   }
 
-  /**
-   *  @test
-   *
-   *  @return void
-   */
+  #[Test]
   public function an_authenticated_user_can_create_a_group()
   {
 
@@ -71,11 +70,7 @@ class GroupUserTest extends TestCase
   }
 
 
-  /**
-   *  @test
-   *
-   *  @return void
-   */
+  #[Test]
   public function the_last_remaining_admin_cannot_leave_a_group()
   {
     $response = $this->actingAs($this->groupCreator, 'sanctum')->putJson('api/groups/' . $this->privateGroup1->id, [
@@ -102,11 +97,7 @@ class GroupUserTest extends TestCase
     $response->assertForbidden();
   }
 
-  /**
-   *  @test
-   *
-   *  @return void
-   */
+  #[Test]
   public function the_group_creator_can_swap_admin_roles_with_another_member()
   {
     $response = $this->actingAs($this->groupCreator, 'sanctum')->putJson('api/groups/' . $this->privateGroup1->id, [
@@ -133,11 +124,7 @@ class GroupUserTest extends TestCase
     $response->assertOk();
   }
 
-  /**
-   *  @test
-   *
-   *  @return void
-   */
+  #[Test]
   public function after_leaving_their_admin_role_the_group_creator_can_no_longer_edit_the_group()
   {
     $response = $this->actingAs($this->groupCreator, 'sanctum')->putJson('api/groups/' . $this->privateGroup1->id, [
@@ -214,11 +201,7 @@ class GroupUserTest extends TestCase
     $this->assertEmpty($groupDetails['DATA']['cover_photo'], $message);
   }
 
-  /**
-   * @test
-   *
-   * @return void
-   */
+  #[Test]
   public function a_group_admin_can_delete_the_cover_photo()
   {
     $group = $this->groupWithCoverPhoto;
@@ -229,11 +212,7 @@ class GroupUserTest extends TestCase
     $this->assertNoCoverPhoto($group, 'expected group to not have a cover photo after deletion');
   }
 
-  /**
-   * @test
-   *
-   * @return void
-   */
+  #[Test]
   public function a_group_admin_can_delete_a_nonexistent_cover_photo()
   {
     $group = $this->privateGroup1;
@@ -244,11 +223,7 @@ class GroupUserTest extends TestCase
     $this->assertNoCoverPhoto($group, 'expected group to still not have a cover photo after deletion');
   }
 
-  /**
-   * @test
-   *
-   * @return void
-   */
+  #[Test]
   public function a_group_member_cannot_delete_the_cover_photo()
   {
     $group = $this->groupWithCoverPhoto;
@@ -259,11 +234,7 @@ class GroupUserTest extends TestCase
     $this->assertCoverPhotoPresent($group, 'expected group to still have a cover photo after deletion');
   }
 
-  /**
-   * @test
-   *
-   * @return void
-   */
+  #[Test]
   public function an_unauthenticated_user_cannot_delete_the_cover_photo()
   {
     $group = $this->groupWithCoverPhoto;
@@ -273,11 +244,7 @@ class GroupUserTest extends TestCase
     $this->assertCoverPhotoPresent($group, 'expected group to still have a cover photo after deletion');
   }
 
-  /**
-   * @test
-   *
-   * @return void
-   */
+  #[Test]
   public function a_group_admin_cannot_delete_another_groups_cover_photo()
   {
     $group = $this->groupWithCoverPhoto;

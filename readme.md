@@ -31,27 +31,50 @@ MIX_SMART_TAG_URL=https://smtag.sourcedata.io/api/v1/tag
 
 For local deployment and development with docker and docker-compose see `docker-compose/docker_help.md`.
 
+### Requirements
+
+PHP 8.3 (the default on Ubuntu 24.04) with the `gd`, `imagick`, `mbstring`, `mysql`, `xml`, `zip` and `curl` extensions, MySQL 8 and Laravel 13.
+
 ### Deployment
 
-Project deployment is in the process of being configured with [Deployer](https://deployer.org/).
+Deployments use [Deployer 7](https://deployer.org/), which is installed as a dev dependency when you run `composer install`. Hosts are configured in `deploy.php`.
 
-Deployer will be installed as a project dependency when you run ```composer install```
+For the first deployment to each existing Deployer 6 host, record the output of `readlink current` in `/var/www/html/sdash.sourcedata.io` on that host. Check the numeric directory names under `releases/` and choose the highest number plus one. Deployer 7 starts its own release history at 1. For example, if the highest dev release is 42, run this from your local checkout:
 
-You should configure the deploy.php file to contain the correct hostname and deploy path for this project.
+```sh
+php vendor/bin/dep deploy stage=dev -o release_name=43
+```
 
-Running ```php vendor/bin/dep deploy dev``` will deploy the **master** branch to the host called "dev" in the config file.
+Repeat for production using `stage=prod` and that host's next release number. If the first deployment needs a rollback, restore the previous release manually. From the deployment directory on the host, run `ln -sfn releases/42 current`, substituting the exact target recorded by `readlink current`. The Laravel 8 release also needs its compatible PHP-FPM runtime to serve requests.
+
+For fresh hosts and subsequent deployments, use the regular commands:
+
+```
+php vendor/bin/dep deploy stage=dev    # deploys the master branch to sdash-dev.sourcedata.io
+php vendor/bin/dep deploy stage=prod   # deploys the prod_server branch to sdash.sourcedata.io
+```
+
+The `deployer` user on the server needs to be allowed to reload php-fpm without a password, e.g. in `/etc/sudoers.d/deployer`:
+
+```
+deployer ALL=NOPASSWD:/usr/bin/systemctl reload php8.3-fpm
+```
 
 ### ImageMagick
 
-To convert PDFs into jpgs, we need the imagemagick library and the PHP module to access it.
+To convert PDFs into jpgs, we need ImageMagick, Ghostscript and the PHP module to access them.
 
 ```
-sudo apt-get update && sudo apt-get install -y imagemagick php-imagick
+sudo apt-get update && sudo apt-get install -y imagemagick ghostscript php8.3-imagick
 ```
 
-See [https://stackoverflow.com/questions/37599727/php-imagickexception-not-authorized](https://stackoverflow.com/questions/37599727/php-imagickexception-not-authorized) to solve a not authorised error from ImageMagick
+Ubuntu's ImageMagick policy forbids reading PDFs by default. In `/etc/ImageMagick-6/policy.xml`, change the PDF line to
 
-Restart php-fpm and nginx
+```
+<policy domain="coder" rights="read|write" pattern="PDF" />
+```
+
+Then restart php-fpm.
 
 
 

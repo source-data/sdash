@@ -2,10 +2,12 @@
 
 namespace Tests\Feature\API\User;
 
+use PHPUnit\Framework\Attributes\Test;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 use App\User;
+use Illuminate\Support\Facades\Hash;
 
 class UserTest extends TestCase
 {
@@ -35,19 +37,15 @@ class UserTest extends TestCase
     public function setUp(): void
     {
         parent::setUp();
-        $this->user = factory(User::class)->create(['role' => 'user']);
+        $this->user = User::factory()->create(['role' => 'user']);
 
-        $this->userWithAvatar = factory(User::class)->create([
+        $this->userWithAvatar = User::factory()->create([
             'role' => 'user',
             'avatar' => 'avatar.jpg',
         ]);
     }
 
-    /**
-     * @test
-     *
-     * @return void
-     */
+    #[Test]
     public function an_authenticated_user_can_fetch_their_profile_data()
     {
         $response = $this->getUserProfile($this->user);
@@ -57,11 +55,7 @@ class UserTest extends TestCase
         $this->assertEquals($response['DATA']['email'], $this->user->email);
     }
 
-    /**
-     * @test
-     *
-     * @return void
-     */
+    #[Test]
     public function an_unauthenticated_user_cannot_access_the_profile_endpoint()
     {
         $response = $this->getJson('/api/users/me');
@@ -80,11 +74,7 @@ class UserTest extends TestCase
         $this->assertEmpty($userDetails['DATA']['avatar'], $message);
     }
 
-    /**
-     * @test
-     *
-     * @return void
-     */
+    #[Test]
     public function an_authenticated_user_can_delete_their_avatar()
     {
         $user = $this->userWithAvatar;
@@ -94,11 +84,7 @@ class UserTest extends TestCase
         $this->assertNoAvatar($user, 'expected user to not have an avatar after deletion');
     }
 
-    /**
-     * @test
-     *
-     * @return void
-     */
+    #[Test]
     public function an_authenticated_user_can_delete_their_non_existent_avatar()
     {
         $user = $this->user;
@@ -107,11 +93,7 @@ class UserTest extends TestCase
         $this->deleteAvatar($user)->assertStatus(200);
         $this->assertNoAvatar($user, 'expected user to still not have an avatar after deletion');
     }
-    /**
-     * @test
-     *
-     * @return void
-     */
+    #[Test]
     public function an_unauthenticated_user_cannot_delete_an_avatar()
     {
         $user = $this->userWithAvatar;
@@ -123,11 +105,7 @@ class UserTest extends TestCase
         $this->deleteAvatarAsUser($user, $actor)->assertUnauthorized();
         $this->assertAvatarPresent($user, 'expected user to still have an avatar after unauthorized deletion');
     }
-    /**
-     * @test
-     *
-     * @return void
-     */
+    #[Test]
     public function an_authenticated_user_cannot_delete_another_users_avatar()
     {
         $user = $this->userWithAvatar;
@@ -138,22 +116,14 @@ class UserTest extends TestCase
         $this->assertAvatarPresent($user, 'expected user to still have an avatar after forbidden deletion');
     }
 
-    /**
-     *  @test
-     *
-     *  @return void
-     */
+    #[Test]
     public function a_user_cannot_get_another_users_data_using_the_user_id()
     {
         $response = $this->actingAs($this->user, 'sanctum')->getJson("/api/users/{$this->userWithAvatar->id}");
         $response->assertNotFound();
     }
 
-    /**
-     *  @test
-     *
-     *  @return void
-     */
+    #[Test]
     public function a_user_can_get_another_users_data_using_the_user_slug()
     {
         $response = $this->actingAs($this->user, 'sanctum')->getJson("/api/users/{$this->userWithAvatar->user_slug}");
@@ -161,25 +131,42 @@ class UserTest extends TestCase
         $this->assertEquals($response['DATA']['id'], $this->userWithAvatar->id);
     }
 
-    /**
-     *  @test
-     *
-     *  @return void
-     */
+    #[Test]
     public function a_guest_cannot_get_another_users_profile_data_with_the_user_id()
     {
         $response = $this->getJson("/api/users/{$this->userWithAvatar->id}");
         $response->assertUnauthorized();
     }
 
-    /**
-     *  @test
-     *
-     *  @return void
-     */
+    #[Test]
     public function a_guest_cannot_get_another_users_profile_data_with_the_user_slug()
     {
         $response = $this->getJson("/api/users/{$this->userWithAvatar->user_slug}");
         $response->assertUnauthorized();
+    }
+
+    private function changePasswordAsUser(User $target, User $actor)
+    {
+        return $this->actingAs($actor, 'sanctum')->patchJson('/api/users/' . $target->user_slug . '/password', [
+            'existingPassword' => 'password',
+            'newPassword1' => 'a-new-password',
+            'newPassword2' => 'a-new-password',
+        ]);
+    }
+
+    #[Test]
+    public function an_authenticated_user_can_change_their_own_password()
+    {
+        $response = $this->changePasswordAsUser($this->user, $this->user);
+        $response->assertOk();
+        $this->assertTrue(Hash::check('a-new-password', $this->user->fresh()->password));
+    }
+
+    #[Test]
+    public function an_authenticated_user_cannot_change_another_users_password()
+    {
+        $response = $this->changePasswordAsUser($this->userWithAvatar, $this->user);
+        $response->assertForbidden();
+        $this->assertTrue(Hash::check('password', $this->userWithAvatar->fresh()->password));
     }
 }

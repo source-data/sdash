@@ -13,9 +13,7 @@ use App\Http\Controllers\Controller;
 use App\Repositories\ImageRepository;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use Spatie\PdfToImage\Pdf as PdfConverter;
 use App\Repositories\PanelRepository as PanelQuery;
-use Intervention\Image\Facades\Image as ImageService;
 use App\Repositories\Interfaces\ImageRepositoryInterface;
 
 class ImageController extends Controller

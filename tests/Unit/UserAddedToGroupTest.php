@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use PHPUnit\Framework\Attributes\Test;
 use App\User;
 use Mockery;
 use App\Models\Panel;
@@ -22,9 +23,9 @@ class UserAddedToGroupTest extends TestCase
     public function setup(): void
     {
         parent::setUp();
-        $this->invitingUser = factory(User::class)->create();
-        $this->invitedUser = factory(User::class)->create();
-        $this->group = factory(Group::class)->create();
+        $this->invitingUser = User::factory()->create();
+        $this->invitedUser = User::factory()->create();
+        $this->group = Group::factory()->create();
         $this->token = sha1(now()->timestamp . $this->invitedUser->id . Str::random(24));
         // add the group creator as an admin
         $this->group->users()->attach($this->invitingUser->id, ['role' => 'admin', 'status' => 'confirmed']);
@@ -32,11 +33,7 @@ class UserAddedToGroupTest extends TestCase
         $this->group->users()->attach($this->invitedUser->id, ['role' => 'user', 'token' => $this->token]);
     }
 
-    /**
-     * @test
-     *
-     * @return void
-     */
+    #[Test]
     public function group_controller_join_method_confirms_user_with_the_right_token()
     {
         $fakeGroupRepository = Mockery::mock('App\Repositories\Interfaces\GroupRepositoryInterface');
@@ -52,11 +49,7 @@ class UserAddedToGroupTest extends TestCase
         $this->assertEquals($this->invitedUser->email, array_shift($newlyConfirmedUser)['email']);
     }
 
-    /**
-     *  @test
-     *
-     *  @return void
-     */
+    #[Test]
     public function group_controller_join_method_redirects_user_with_wrong_token()
     {
         $fakeGroupRepository = Mockery::mock('App\Repositories\Interfaces\GroupRepositoryInterface');

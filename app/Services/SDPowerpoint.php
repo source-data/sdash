@@ -30,7 +30,7 @@ class SDPowerpoint {
     protected $document = null;
 
 
-    public function __construct(string $title, string $caption, string $imagePath, string $url = null, string $imageFormat = null)
+    public function __construct(string $title, string $caption, string $imagePath, ?string $url = null, ?string $imageFormat = null)
     {
 
         if(!file_exists($imagePath)) throw new Exception('Attempted to export from a non-existent image path', 500);

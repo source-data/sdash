@@ -125,7 +125,7 @@ class FileController extends Controller
 
         $file->update([
             'file_category_id' => $request->input("file_category_id"),
-            'description' => strip_tags($request->input("description"))
+            'description' => strip_tags($request->input("description") ?? '')
         ]);
 
         return API::response(200, "File updated", $file);

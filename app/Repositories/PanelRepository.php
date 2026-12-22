@@ -25,7 +25,7 @@ class PanelRepository implements PanelRepositoryInterface
      * @param bool $paginate Whether to return the results in a paginated list or a full list
      * @return void
      */
-    public function userPanels(User $user, string $search = null, array $tags = null, array $authors = null, string $sortOrder = null, bool $private = false, bool $paginate = true)
+    public function userPanels(User $user, ?string $search = null, ?array $tags = null, ?array $authors = null, ?string $sortOrder = null, bool $private = false, bool $paginate = true)
     {
 
         $panelQuery = userPanelsQuery($user, $private);
@@ -39,7 +39,7 @@ class PanelRepository implements PanelRepositoryInterface
         return ($paginate) ? $panelQuery->with('user')->paginate($this->defaultPageSize) : $panelQuery->with('user')->get();
     }
 
-    public function groupPanels(User $user, Group $group, string $search = null, array $tags = null, array $authors = null, string $sortOrder = null, bool $private = false, bool $paginate = true)
+    public function groupPanels(User $user, Group $group, ?string $search = null, ?array $tags = null, ?array $authors = null, ?string $sortOrder = null, bool $private = false, bool $paginate = true)
     {
         $panelQuery = $group->panels()->with(['groups', 'tags', 'user', 'authors', 'externalAuthors']);
 
@@ -57,7 +57,7 @@ class PanelRepository implements PanelRepositoryInterface
         return ($paginate) ? $panelQuery->with('user')->paginate($this->defaultPageSize) : ["data" => $panelQuery->with('user')->get()];
     }
 
-    public function publicPanels(string $search = null, array $tags = null, array $authors = null, string $sortOrder = null, bool $paginate = true)
+    public function publicPanels(?string $search = null, ?array $tags = null, ?array $authors = null, ?string $sortOrder = null, bool $paginate = true)
     {
         $panelQuery = Panel::where('is_public', true);
 
@@ -80,7 +80,7 @@ class PanelRepository implements PanelRepositoryInterface
         return $panels;
     }
 
-    public function publicGroupPanels(Group $group, string $search = null, array $tags = null, array $authors = null, string $sortOrder = null, bool $paginate = true)
+    public function publicGroupPanels(Group $group, ?string $search = null, ?array $tags = null, ?array $authors = null, ?string $sortOrder = null, bool $paginate = true)
     {
         $panelQuery = $group->panels();
 
@@ -182,7 +182,7 @@ class PanelRepository implements PanelRepositoryInterface
      * @param User $user The user for whose view the page should be returned. If `null` is given, an anonymous user is presumed.
      * @return int The page that the given panel is on.
      */
-    public function pageOfPanel(Panel $panel, User $user = null)
+    public function pageOfPanel(Panel $panel, ?User $user = null)
     {
         if (is_null($user)) {
             $panelQuery = Panel::where('is_public', true);
@@ -282,7 +282,7 @@ function insertQueryConditions(&$panelQuery, $search, $authors, $tags)
 
 function insertOrderByClause(&$panelQuery, $sortOrder)
 {
-    $useAscendingOrder = (substr($sortOrder, -4) === '-asc');
+    $useAscendingOrder = (substr($sortOrder ?? '', -4) === '-asc');
     switch ($sortOrder) {
         case 'title-asc':
         case 'title-desc':

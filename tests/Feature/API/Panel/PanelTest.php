@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\API\Panel;
 
+use PHPUnit\Framework\Attributes\Test;
 use App\User;
 use Tests\TestCase;
 use App\Models\Panel;
@@ -20,15 +21,11 @@ class PanelTest extends TestCase
     public function setUp(): void
     {
         parent::setUp();
-        $this->user = factory(User::class)->create(); //randomly generated user will have id = 0
-        $this->panel = factory(Panel::class)->create(['user_id' => $this->user->id]);
+        $this->user = User::factory()->create(); //randomly generated user will have id = 0
+        $this->panel = Panel::factory()->create(['user_id' => $this->user->id]);
     }
 
-    /**
-     * @test
-     *
-     * @return void
-     */
+    #[Test]
     public function a_logged_in_user_can_load_their_own_panel_details()
     {
         $response = $this->actingAs($this->user, 'sanctum')->getJson('api/panels/' . $this->panel->id);
@@ -36,11 +33,7 @@ class PanelTest extends TestCase
         $response->assertJson(['DATA' => [0 => ["user_id" => $this->user->id]]]);
     }
 
-    /**
-     * @test
-     *
-     * @return void
-     */
+    #[Test]
     public function panel_details_include_owner_details()
     {
         $response = $this->actingAs($this->user, 'sanctum')->getJson('api/panels/' . $this->panel->id);
@@ -48,11 +41,7 @@ class PanelTest extends TestCase
         $response->assertJson(['DATA' => [0 => ["user" => ["email" => $this->user->email]]]]);
     }
 
-    /**
-     * @test
-     *
-     * @return void
-     */
+    #[Test]
     public function when_a_user_uploads_a_panel_they_automatically_become_the_owner()
     {
         $response = $this->actingAs($this->user, 'sanctum')->post('api/panels', ['file' => UploadedFile::fake()->image('testfile.jpg')]);
@@ -60,11 +49,7 @@ class PanelTest extends TestCase
         $response->assertJson(['DATA' => ["user_id" => $this->user->id]]);
     }
 
-    /**
-     * @test
-     *
-     * @return void
-     */
+    #[Test]
     public function when_a_user_uploads_a_panel_they_automatically_become_the_corresponding_author()
     {
         $response = $this->actingAs($this->user, 'sanctum')->post('api/panels', ['file' => UploadedFile::fake()->image('testfile.jpg')]);

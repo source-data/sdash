@@ -27,7 +27,7 @@ Update `.env.example` into `.env` and make sure the following variables are set:
     DB_USERNAME=laraveluser
     DB_PASSWORD=dbpass
 
-The main Dockerfile uses the `php:7.4-fpm` image. Essential packages and PHP extensions are installed.
+The main Dockerfile uses the `php:8.3-fpm` image. Essential packages and PHP extensions are installed.
 The  local working directory is mounted into the container's `/var/www` which is the working directory in the container.
 A user www is created, port 9000 exposed and the `php-fpm` is run as last command by default.
 
@@ -43,7 +43,7 @@ The docker-compose.yml file sets up 4 services:
 To create accounts in SDash, email verification is essential. Make sure to set MAIL variables in .env. 
 For me it was:
 
-    MAIL_DRIVER=smtp
+    MAIL_MAILER=smtp
     MAIL_HOST=<...>
     MAIL_PORT=465
     MAIL_USERNAME=<...>
