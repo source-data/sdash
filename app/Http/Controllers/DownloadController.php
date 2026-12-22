@@ -94,11 +94,9 @@ class DownloadController extends Controller
         if (!Gate::allows('view-single-panel', [$panel, $this->token])) abort(401, "Access denied");
 
         try {
-            $directoryPath = Storage::disk()->path($panel->save_path);
-
             $zipFileName = preg_replace('~[\\\\/:*?"<>|\s]~', '_', $panel->title ?? '') . '.zip';
 
-            $zipContainer = $directoryPath . $zipFileName;
+            $zipContainer = Storage::disk()->path($panel->save_path . $zipFileName);
 
             if (file_exists($zipContainer)) unlink($zipContainer);
 
@@ -114,7 +112,7 @@ class DownloadController extends Controller
 
             if (count($panel->files) > 0) {
                 foreach ($panel->files as $file) {
-                    $zip->addFile(Storage::disk()->path($panel->save_path) . 'attachments' . DIRECTORY_SEPARATOR . $file->filename, 'files/' . $file->original_filename);
+                    $zip->addFile(Storage::disk()->path($panel->save_path . 'attachments' . DIRECTORY_SEPARATOR . $file->filename), 'files/' . $file->original_filename);
                 }
             }
 
@@ -154,11 +152,9 @@ class DownloadController extends Controller
 
             $manifest = new DarManifest();
 
-            $directoryPath = Storage::disk()->path($panel->save_path);
-
             $zipFileName = preg_replace('~[\\\\/:*?"<>|\s]~', '_', $panel->title ?? '') . '.smartfigure';
 
-            $zipContainer = $directoryPath . $zipFileName;
+            $zipContainer = Storage::disk()->path($panel->save_path . $zipFileName);
 
             if (file_exists($zipContainer)) unlink($zipContainer);
 
@@ -188,7 +184,7 @@ class DownloadController extends Controller
             if (count($panel->files) > 0) {
                 foreach ($panel->files as $file) {
                     if ($file->type == 'file') {
-                        $zip->addFile(Storage::disk()->path($panel->save_path) . 'attachments' . DIRECTORY_SEPARATOR . $file->filename, $file->original_filename);
+                        $zip->addFile(Storage::disk()->path($panel->save_path . 'attachments' . DIRECTORY_SEPARATOR . $file->filename), $file->original_filename);
                         $manifest->appendAsset("file-" . $file->id, $file->mime_type, $file->original_filename);
                     }
                 }
@@ -232,6 +228,6 @@ class DownloadController extends Controller
     protected function getImageFilePath(Panel $panel)
     {
         $panel->load('image');
-        return Storage::disk()->path($panel->save_path) . $panel->image->preview_filename;
+        return Storage::disk()->path($panel->save_path . $panel->image->preview_filename);
     }
 }

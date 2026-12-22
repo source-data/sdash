@@ -21,15 +21,11 @@ class DownloadPdfTest extends TestCase
         $panel = Panel::factory()->create(['user_id' => $user->id, 'is_public' => true, 'title' => 'PDF title', 'caption' => 'PDF caption']);
         $image = Image::factory()->create(['panel_id' => $panel->id]);
 
-        // a real JPEG preview, as the upload pipeline writes it
-        $path = Storage::disk()->path($panel->save_path) . $image->preview_filename;
-        if (!is_dir(dirname($path))) mkdir(dirname($path), 0755, true);
-        $gd = imagecreatetruecolor(400, 300);
-        imagejpeg($gd, $path);
-        $this->beforeApplicationDestroyed(function () use ($path) {
-            @unlink($path);
-            @rmdir(dirname($path));
-        });
+        // a real JPEG preview where the upload pipeline writes it; the disk joins the path
+        ob_start();
+        imagejpeg(imagecreatetruecolor(400, 300));
+        Storage::disk()->put($panel->save_path . $image->preview_filename, ob_get_clean());
+        $this->beforeApplicationDestroyed(fn () => Storage::disk()->deleteDirectory($panel->save_path));
 
         // TCPDF writes the PDF straight to the output buffer ('D' mode), not into the response
         ob_start();
