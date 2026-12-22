@@ -27,10 +27,22 @@ class DownloadPdfTest extends TestCase
         Storage::disk()->put($panel->save_path . $image->preview_filename, ob_get_clean());
         $this->beforeApplicationDestroyed(fn () => Storage::disk()->deleteDirectory($panel->save_path));
 
+        // TCPDF only reads files from allowed paths, which include the working directory and the
+        // script's directory: run from public/index.php as PHP-FPM does, not from the repo root
+        $cwd = getcwd();
+        $script = $_SERVER['SCRIPT_FILENAME'];
+        chdir(public_path());
+        $_SERVER['SCRIPT_FILENAME'] = public_path('index.php');
+
         // TCPDF writes the PDF straight to the output buffer ('D' mode), not into the response
         ob_start();
-        $response = $this->get("/panels/{$panel->id}/pdf");
-        $pdf = ob_get_clean();
+        try {
+            $response = $this->get("/panels/{$panel->id}/pdf");
+        } finally {
+            $pdf = ob_get_clean();
+            chdir($cwd);
+            $_SERVER['SCRIPT_FILENAME'] = $script;
+        }
 
         $response->assertStatus(200);
         $this->assertStringStartsWith('%PDF-', $pdf);
